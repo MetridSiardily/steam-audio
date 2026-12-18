@@ -24,8 +24,14 @@ namespace SteamAudio
     {
 #if STEAMAUDIO_ENABLED
         SerializedProperty mInfluenceRadius;
+        readonly GUIContent mInfluenceRadiusGUI = new("Influence Radius", "Distance (in meters) within which a probe must lie for it to contain " +
+        "reflections data for this static source.");
         SerializedProperty mUseAllProbeBatches;
+        readonly GUIContent mUseAllProbeBatchesGUI = new("Use All Probe Batches", "If checked, reflections data for this static source will be " +
+        "baked into every probe batch in the scene, subject to the <b>Influence Radius</b>.");
         SerializedProperty mProbeBatches;
+        readonly GUIContent mProbeBatchesGUI = new("Probe Batches", "If <b>Use All Probe Batches</b> is not checked, this is a list of probe batches " +
+        "into which reflections data for this static source will be baked, subject to the <b>Influence Radius</b>.");
 
         bool mStatsFoldout = false;
         static bool mShouldShowProgressBar = false;
@@ -46,11 +52,11 @@ namespace SteamAudio
 
             var tgt = target as SteamAudioBakedSource;
 
-            EditorGUILayout.PropertyField(mInfluenceRadius);
-            EditorGUILayout.PropertyField(mUseAllProbeBatches);
+            EditorGUILayout.PropertyField(mInfluenceRadius, mInfluenceRadiusGUI);
+            EditorGUILayout.PropertyField(mUseAllProbeBatches, mUseAllProbeBatchesGUI);
             if (!mUseAllProbeBatches.boolValue)
             {
-                EditorGUILayout.PropertyField(mProbeBatches);
+                EditorGUILayout.PropertyField(mProbeBatches, mProbeBatchesGUI);
             }
 
             EditorGUILayout.Space();

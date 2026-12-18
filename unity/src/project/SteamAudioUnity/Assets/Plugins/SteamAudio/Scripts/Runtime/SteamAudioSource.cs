@@ -98,7 +98,7 @@ namespace SteamAudio
         [Range(0.0f, 1.0f)]
         public float directivityValue = 1.0f;
 
-        [Header("Occlusion Settings")]
+        // Occlusion Settings
         public bool occlusion = false;
         public OcclusionInput occlusionInput = OcclusionInput.SimulationDefined;
         public OcclusionType occlusionType = OcclusionType.Raycast;
@@ -124,7 +124,7 @@ namespace SteamAudio
         [Range(0.0f, 1.0f)]
         public float directMixLevel = 1.0f;
 
-        [Header("Reflections Settings")]
+        // Reflections Settings
         public bool reflections = false;
         public ReflectionsType reflectionsType = ReflectionsType.Realtime;
         public bool useDistanceCurveForReflections = false;
@@ -141,7 +141,7 @@ namespace SteamAudio
         [Range(0.0f, 10.0f)]
         public float reflectionsMixLevel = 1.0f;
 
-        [Header("Pathing Settings")]
+        // Pathing Settings
         public bool pathing = false;
         public SteamAudioProbeBatch pathingProbeBatch = null;
         public bool pathValidation = true;

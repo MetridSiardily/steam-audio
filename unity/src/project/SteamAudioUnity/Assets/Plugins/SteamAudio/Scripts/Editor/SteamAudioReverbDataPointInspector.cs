@@ -31,22 +31,11 @@ namespace SteamAudio
         private int[] allowedSampleRates = new int[] { 24000, 44100, 48000, 96000 };
         private GUIContent[] displaySampleRates = new GUIContent[] { new("24000 Hz"), new("44100 Hz"), new("48000 Hz"), new("96000 Hz") };
         SerializedProperty mSamplingRate;
-        readonly GUIContent mSamplingRateGUI = new("Sampling Rate", "The frequency (Hz) used to generate the impulse response (IR). " +
-        "Match this to the runtime audio engine’s sample rate; otherwise the IR must be resampled.");
         SerializedProperty mAmbisonicOrder;
-        readonly GUIContent mAmbisonicsOrderGUI = new("Ambisonic Order", "Specifies the Ambisonic order of the IRs generated when baking reverb. " +
-        "Increasing this value results in more accurate directional variation of reflected sound, at the cost of increased disk space usage.");
         SerializedProperty mReverbDuration;
-        readonly GUIContent mReverbDurationGUI = new("Reverb Duration (seconds)", "The duration (in seconds) of the IRs generated when baking reverb. " +
-        "Increasing this value results in longer, more accurate reverb tails, at the cost of increased disk space usage.");
         SerializedProperty mReverbDataAsset;
-        readonly GUIContent mReverbDataAssetGUI = new("Reverb Data", "Reference to the generated <b>Steam Audio Reverb Data</b> asset containing " +
-        "this probe’s baked reverb. These assets are automatically placed in the <i><color=red>Assets/Resources/ReverbData</color></i> folder.");
         SerializedProperty mStoreEnergyField;
-        readonly GUIContent mStoreEnergyFieldGUI = new("Store Energy Field", "When enabled, saves Steam Audio’s intermediate multi-band Energy Field data.");
         SerializedProperty mStoreImpulseResponse;
-        readonly GUIContent mStoreImpulseResponseGUI = new("Store Impulse Response", "When enabled, stores the full multi-channel, " +
-        "time-domain IR at the chosen sampling rate.");
         private Editor mReverbDataEditor;
 
         static bool mShouldShowProgressBar = false;
@@ -170,7 +159,7 @@ namespace SteamAudio
 
             EditorGUI.showMixedValue = mSamplingRate.hasMultipleDifferentValues;
             EditorGUI.BeginChangeCheck();
-            int newSampleRate = EditorGUILayout.IntPopup(mSamplingRateGUI, tgt.sampleRate, displaySampleRates, allowedSampleRates);
+            int newSampleRate = EditorGUILayout.IntPopup(ContentGUI.SamplingRate, tgt.sampleRate, displaySampleRates, allowedSampleRates);
             var selectedProbes = targets.Cast<SteamAudioReverbDataPoint>().ToArray();
 
             if (EditorGUI.EndChangeCheck())
@@ -185,16 +174,16 @@ namespace SteamAudio
                 }
             }
 
-            EditorGUILayout.PropertyField(mAmbisonicOrder, mAmbisonicsOrderGUI);
-            EditorGUILayout.PropertyField(mReverbDuration, mReverbDurationGUI);
-            EditorGUILayout.PropertyField(mStoreEnergyField, mStoreEnergyFieldGUI);
-            EditorGUILayout.PropertyField(mStoreImpulseResponse, mStoreImpulseResponseGUI);
+            EditorGUILayout.PropertyField(mAmbisonicOrder, ContentGUI.AmbisonicsOrder);
+            EditorGUILayout.PropertyField(mReverbDuration, ContentGUI.ReverbDuration);
+            EditorGUILayout.PropertyField(mStoreEnergyField, ContentGUI.StoreEnergyField);
+            EditorGUILayout.PropertyField(mStoreImpulseResponse, ContentGUI.StoreImpulseResponse);
 
             GUI.enabled = !Baker.IsBakeActive() && !EditorApplication.isPlayingOrWillChangePlaymode;
             EditorGUILayout.Space();
-            GUIContent bakeButtonString = serializedObject.isEditingMultipleObjects ? new("Bake Selected Probes", "Bake reverb " +
+            GUIContent bakeButton = serializedObject.isEditingMultipleObjects ? new("Bake Selected Probes", "Bake reverb " +
             "for currently selected probes.") : new("Bake", "Bake reverb for the selected probe.");
-            if (GUILayout.Button(bakeButtonString))
+            if (GUILayout.Button(bakeButton))
             {
                 SteamAudioReverbDataPoint.BeginBake(selectedProbes);
                 mShouldShowProgressBar = true;
@@ -215,7 +204,7 @@ namespace SteamAudio
             }
 
             // Display Stats
-            EditorGUILayout.PropertyField(mReverbDataAsset, mReverbDataAssetGUI);
+            EditorGUILayout.PropertyField(mReverbDataAsset, ContentGUI.ReverbDataAsset);
             EditorGUILayout.Space();
             if (mReverbDataAsset.objectReferenceValue != null)
             {
@@ -230,6 +219,26 @@ namespace SteamAudio
 
             GUI.enabled = oldGUIEnabled;
             serializedObject.ApplyModifiedProperties();
+        }
+
+        static class ContentGUI
+        {
+            public static readonly GUIContent SamplingRate = new("Sampling Rate",
+                "The frequency (Hz) used to generate the impulse response (IR). Match this to the runtime audio " +
+                "engine’s sample rate; otherwise the IR must be resampled.");
+            public static readonly GUIContent AmbisonicsOrder = new("Ambisonic Order",
+                "Specifies the Ambisonic order of the IRs generated when baking reverb. Increasing this value results " +
+                "in more accurate directional variation of reflected sound, at the cost of increased disk space usage.");
+            public static readonly GUIContent ReverbDuration = new("Reverb Duration (seconds)",
+                "The duration (in seconds) of the IRs generated when baking reverb. Increasing this value results in " +
+                "longer, more accurate reverb tails, at the cost of increased disk space usage.");
+            public static readonly GUIContent ReverbDataAsset = new("Reverb Data",
+                "Reference to the generated <b>Steam Audio Reverb Data</b> asset containing this probe’s baked reverb. " +
+                "These assets are automatically placed in the <i><color=red>Assets/Resources/ReverbData</color></i> folder.");
+            public static readonly GUIContent StoreEnergyField = new("Store Energy Field",
+                "When enabled, saves Steam Audio’s intermediate multi-band Energy Field data.");
+            public static readonly GUIContent StoreImpulseResponse = new("Store Impulse Response",
+            "When enabled, stores the full multi-channel, time-domain IR at the chosen sampling rate.");
         }
 
 #else
